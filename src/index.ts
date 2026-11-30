@@ -234,6 +234,11 @@ export class WebInternationalization<
         await this.resolveRenderingPromiseIfSet(reason, resolveRendering)
     }
     /// endregion
+    /**
+     * Grabs all language switch links, determines selectable languages from
+     * them if none are configured and (re-)binds their click handlers to
+     * switch the language.
+     */
     refreshLanguageButtonDomNodesBinding(): void {
         this.switchLanguageButtonDomNodes =
             this.hostDomNode.querySelectorAll(
@@ -255,6 +260,11 @@ export class WebInternationalization<
                         )
                 )
 
+            /**
+             * Prevents default link navigation and switches to the language
+             * referenced by the clicked link.
+             * @param event - Click event.
+             */
             const handler = (event: Event) => {
                 event.preventDefault()
 
@@ -599,6 +609,13 @@ export class WebInternationalization<
             currentLanguageDomNode
         )
     }
+    /**
+     * Marks given dom node as active and sets its language attribute if not
+     * set yet.
+     * @param domNode - Node to initialize.
+     * @param ensure - Indicates whether the configured default language should
+     * be preferred over the current one.
+     */
     _initializeCurrentLanguageDomNode(domNode: Element, ensure: boolean) {
         if (!domNode.hasAttribute('active'))
             domNode.setAttribute('active', '')

@@ -243,6 +243,11 @@ describe('WebInternationalization markup', (): void => {
         await domNode.lock.acquire(domNode.options.lockDescription)
         await domNode.lock.release(domNode.options.lockDescription)
     }
+    /**
+     * Determines given node's text content with normalized whitespace.
+     * @param domNode - Node to retrieve text from.
+     * @returns Normalized text.
+     */
     const text = (domNode: Element): string =>
         (domNode.textContent || '').replace(/\s+/g, ' ').trim()
 
@@ -329,6 +334,11 @@ describe('WebInternationalization markup', (): void => {
         )
         const [english, german, french] =
             Array.from(domNode.querySelectorAll('lang-alternative'))
+        /**
+         * Determines which of the three language alternatives are marked as
+         * active.
+         * @returns List of indicators.
+         */
         const active = () =>
             [english, german, french].map((node) => node.hasAttribute('active'))
 

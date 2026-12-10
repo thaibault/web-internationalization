@@ -443,6 +443,28 @@ describe('WebInternationalization markup', (): void => {
         await settle(domNode)
         expect(domNode.currentLanguage).toStrictEqual('deDE')
     })
+    test('language links with nested markup', async () => {
+        const domNode = await create(
+            '<a href="#lang-deDE"><span>de</span></a>' +
+            '<a href="#lang-enUS"><span>en</span></a>' +
+            '<p>english<!--deDE:german--></p>'
+        )
+
+        domNode.querySelector('span')?.click()
+        await settle(domNode)
+        expect(domNode.currentLanguage).toStrictEqual('deDE')
+    })
+    test('failing switch callbacks release the lock', async () => {
+        const domNode = await create('<p>english<!--deDE:german--></p>')
+
+        domNode.onSwitch = (): Promise<void> =>
+            Promise.reject(new Error('Switch failed.'))
+        await expect(domNode.switch('deDE')).rejects.toThrow('Switch failed.')
+
+        domNode.onSwitch = (): Promise<void> => Promise.resolve()
+        await domNode.switch('deDE')
+        expect(domNode.currentLanguage).toStrictEqual('deDE')
+    })
     test('_determineUsefulLanguage fallbacks', async () => {
         const domNode = await create('', {selection: ['deDE', 'frFR']})
 

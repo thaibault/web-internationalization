@@ -268,9 +268,11 @@ export class WebInternationalization<
             const handler = (event: Event) => {
                 event.preventDefault()
 
-                const url = (
-                    event.target as Element | null
-                )?.getAttribute('href')
+                /*
+                    NOTE: Use the link itself since the event target could be
+                    a nested node (e.g. an icon inside the link).
+                */
+                const url = domNode.getAttribute('href')
                 if (url)
                     void this.switch(url.substring(
                         this.options.languageHashPrefix.length + 1
@@ -325,18 +327,29 @@ export class WebInternationalization<
 
             void log.debug(`${actionDescription} "${language}".`)
 
-            this._switchCurrentLanguageIndicator(language)
+            /*
+                NOTE: The lock is released when the switch effect has
+                finished. Release it on any error before as well to not block
+                further switches.
+            */
+            try {
+                this._switchCurrentLanguageIndicator(language)
 
-            if (ensure)
-                await this.onEnsure(language)
-            else
-                await this.onSwitch(this.currentLanguage, language)
+                if (ensure)
+                    await this.onEnsure(language)
+                else
+                    await this.onSwitch(this.currentLanguage, language)
 
-            this._domNodesToFade = []
-            this._replacements = []
-            this._collectDomNodesToReplace(language, ensure)
+                this._domNodesToFade = []
+                this._replacements = []
+                this._collectDomNodesToReplace(language, ensure)
 
-            await this._handleSwitchEffect(language, ensure)
+                await this._handleSwitchEffect(language, ensure)
+            } catch (error) {
+                void this.lock.release(this.options.lockDescription)
+
+                throw error
+            }
 
             return
         }

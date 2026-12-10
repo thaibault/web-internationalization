@@ -284,6 +284,22 @@ describe('WebInternationalization markup', (): void => {
         expect(domNode.currentLanguage).toStrictEqual('deDE')
         expect(text(domNode)).toStrictEqual('german')
     })
+    test('re-rendering keeps the switched language', async () => {
+        for (const initial of ['enUS', null]) {
+            const domNode = await create(
+                '<p>english<!--deDE:german--></p>', {initial}
+            )
+
+            await domNode.switch('deDE')
+            expect(text(domNode)).toStrictEqual('german')
+
+            await domNode.render('test')
+            await settle(domNode)
+
+            expect(domNode.currentLanguage).toStrictEqual('deDE')
+            expect(text(domNode)).toStrictEqual('german')
+        }
+    })
     test('replace node with comment replacements', async () => {
         const domNode = await create(
             '<p><lang-replace>english <strong>nodes</strong></lang-replace>' +

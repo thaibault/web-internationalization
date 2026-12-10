@@ -154,6 +154,7 @@ export class WebInternationalization<
 
     lock = new Lock()
 
+    _initialLanguageDetermined = false
     _domNodesToFade: Array<HTMLElement> = []
     _replacements: Array<Replacement> = []
     _domNodesWithKnownTranslation: Mapping<Array<HTMLItem>> = {}
@@ -217,12 +218,21 @@ export class WebInternationalization<
 
         this._movePreReplacementNodes()
 
+        /*
+            NOTE: Initial language determination should only be done once.
+            Later renderings have to keep the currently selected language.
+        */
+        const previousLanguage: null | string =
+            this._initialLanguageDetermined ? this.currentLanguage : null
+        this._initialLanguageDetermined = true
+
         this.currentLanguage = this._normalizeLanguage(this.options.default)
         /*
             NOTE: Only switch current language indicator if we haven't an
             initial language switch which will perform the indicator switch.
         */
-        const newLanguage: string = this._determineUsefulLanguage()
+        const newLanguage: string =
+            this._determineUsefulLanguage(previousLanguage)
 
         this.refreshLanguageButtonDomNodesBinding()
 
@@ -773,11 +783,14 @@ export class WebInternationalization<
     /**
      * Determines a useful initial language depending on session and browser
      * settings.
+     * @param preferred - Language to prefer like the previously selected one.
      * @returns Returns the determined language.
      */
-    _determineUsefulLanguage(): string {
+    _determineUsefulLanguage(preferred: null | string = null): string {
         let result: string | undefined
-        if (this.options.initial)
+        if (preferred)
+            result = preferred
+        else if (this.options.initial)
             result = this.options.initial
         else if (Object.prototype.hasOwnProperty.call(globalContext, 'window'))
             if (globalContext.window?.localStorage.getItem(

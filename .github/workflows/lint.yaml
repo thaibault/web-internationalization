@@ -2,10 +2,9 @@ name: Lint
 run-name: Lint
 
 on:
-  # NOTE: Runs on branch or tag creation.
+  # NOTE: Runs on creation of the "main" branch. "create" events support no
+  # branch filters, so each job checks the created reference itself.
   create:
-    branches:
-      - main
   # Runs when a new pre-release version was prepared.
   repository_dispatch:
     types:
@@ -20,6 +19,7 @@ on:
 
 jobs:
   main:
+    if: github.event_name != 'create' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     container: node:lts
     steps:
